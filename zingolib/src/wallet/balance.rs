@@ -159,7 +159,7 @@ impl LightWallet {
         if is_coinbase {
             let current_height = self
                 .sync_state
-                .last_max_targeted_height()
+                .wallet_height()
                 .unwrap_or(self.birthday);
             let tx_height = transaction.status().get_height();
 

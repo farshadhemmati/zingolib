@@ -453,7 +453,7 @@ fn determine_block_range(
                     .expect("scan range should not be empty")
             };
             let end = sync_state
-                .last_max_targeted_height()
+                .wallet_height()
                 .expect("scan range should not be empty")
                 + 1;
 

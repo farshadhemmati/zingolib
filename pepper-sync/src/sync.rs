@@ -607,7 +607,7 @@ where
     P: zcash_protocol::consensus::Parameters,
 {
     let sync_state = wallet.get_sync_state().map_err(SyncError::WalletError)?;
-    if let Some(last_max_targeted_height) = sync_state.last_max_targeted_height() {
+    if let Some(last_max_targeted_height) = sync_state.wallet_height() {
         if last_max_targeted_height > proxy_reported_chain_height {
             if last_max_targeted_height - proxy_reported_chain_height >= MAX_REORG_ALLOWANCE {
                 // There's a human attention requiring problem, the wallet supplied
@@ -712,7 +712,7 @@ where
         .wallet_birthday()
         .ok_or(SyncStatusError::NoSyncData)?;
     let wallet_height = sync_state
-        .last_max_targeted_height()
+        .wallet_height()
         .ok_or(SyncStatusError::NoSyncData)?;
     let total_blocks = wallet_height - birthday + 1;
     let total_sapling_outputs = sync_state
@@ -1184,7 +1184,7 @@ where
                     .get_sync_state_mut()
                     .map_err(SyncError::WalletError)?;
                 let wallet_height = sync_state
-                    .last_max_targeted_height()
+                    .wallet_height()
                     .expect("scan ranges should be non-empty in this scope");
 
                 // reset scan range from `Scanning` to `Verify`
@@ -1245,7 +1245,7 @@ where
     let mempool_height = wallet
         .get_sync_state()
         .map_err(SyncError::WalletError)?
-        .last_max_targeted_height()
+        .wallet_height()
         .expect("wallet height must exist after sync is initialised")
         + 1;
 
@@ -1762,7 +1762,7 @@ where
     let wallet_height = wallet
         .get_sync_state()
         .map_err(SyncError::WalletError)?
-        .last_max_targeted_height()
+        .wallet_height()
         .expect("wallet height must exist after scan ranges have been updated");
     let wallet_transactions = wallet
         .get_wallet_transactions_mut()
