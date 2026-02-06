@@ -362,7 +362,7 @@ where
     if proxy_reported_chain_height == 0.into() {
         return Err(SyncError::ServerError(ServerError::GenesisBlockOnly));
     }
-    let calibrated_height = checked_wallet_height(
+    let checked_height = checked_wallet_height(
         &mut *wallet_guard,
         proxy_reported_chain_height,
         consensus_parameters,
@@ -377,7 +377,7 @@ where
         &mut *wallet_guard,
         fetch_request_sender.clone(),
         &ufvks,
-        calibrated_height,
+        checked_height,
         proxy_reported_chain_height,
         config.transparent_address_discovery,
     )
@@ -400,7 +400,7 @@ where
 
     state::update_scan_ranges(
         consensus_parameters,
-        calibrated_height,
+        checked_height,
         proxy_reported_chain_height,
         wallet_guard
             .get_sync_state_mut()

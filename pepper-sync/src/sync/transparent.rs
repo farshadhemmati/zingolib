@@ -27,7 +27,7 @@ pub(crate) async fn update_addresses_and_scan_targets<W: SyncWallet>(
     wallet: &mut W,
     fetch_request_sender: mpsc::UnboundedSender<FetchRequest>,
     ufvks: &HashMap<AccountId, UnifiedFullViewingKey>,
-    wallet_height: BlockHeight,
+    last_known_chain_height: BlockHeight,
     chain_height: BlockHeight,
     config: TransparentAddressDiscovery,
 ) -> Result<(), SyncError<W::Error>> {
@@ -42,7 +42,7 @@ pub(crate) async fn update_addresses_and_scan_targets<W: SyncWallet>(
     let sapling_activation_height = consensus_parameters
         .activation_height(consensus::NetworkUpgrade::Sapling)
         .expect("sapling activation height should always return Some");
-    let block_range_start = wallet_height.saturating_sub(MAX_REORG_ALLOWANCE) + 1;
+    let block_range_start = last_known_chain_height.saturating_sub(MAX_REORG_ALLOWANCE) + 1;
     let checked_block_range_start = match block_range_start.cmp(&sapling_activation_height) {
         cmp::Ordering::Greater | cmp::Ordering::Equal => block_range_start,
         cmp::Ordering::Less => sapling_activation_height,
