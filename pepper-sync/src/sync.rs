@@ -711,10 +711,10 @@ where
     let birthday = sync_state
         .wallet_birthday()
         .ok_or(SyncStatusError::NoSyncData)?;
-    let wallet_height = sync_state
+    let last_known_chain_height = sync_state
         .last_known_chain_height()
         .ok_or(SyncStatusError::NoSyncData)?;
-    let total_blocks = wallet_height - birthday + 1;
+    let total_blocks = last_known_chain_height - birthday + 1;
     let total_sapling_outputs = sync_state
         .initial_sync_state
         .wallet_tree_bounds
@@ -1183,7 +1183,7 @@ where
                 let sync_state = wallet
                     .get_sync_state_mut()
                     .map_err(SyncError::WalletError)?;
-                let wallet_height = sync_state
+                let last_known_chain_height = sync_state
                     .last_known_chain_height()
                     .expect("scan ranges should be non-empty in this scope");
 
@@ -1216,7 +1216,7 @@ where
                     consensus_parameters,
                     fetch_request_sender.clone(),
                     wallet,
-                    wallet_height,
+                    last_known_chain_height,
                 )
                 .await?;
             } else {
@@ -1759,7 +1759,7 @@ fn reset_invalid_spends<W>(wallet: &mut W) -> Result<(), SyncError<W::Error>>
 where
     W: SyncWallet + SyncTransactions,
 {
-    let wallet_height = wallet
+    let last_known_chain_height = wallet
         .get_sync_state()
         .map_err(SyncError::WalletError)?
         .last_known_chain_height()
@@ -1773,7 +1773,7 @@ where
         .filter(|transaction| {
             matches!(transaction.status(), ConfirmationStatus::Mempool(_))
                 && transaction.status().get_height()
-                    <= wallet_height - MEMPOOL_SPEND_INVALIDATION_THRESHOLD
+                    <= last_known_chain_height - MEMPOOL_SPEND_INVALIDATION_THRESHOLD
         })
         .map(super::wallet::WalletTransaction::txid)
         .chain(
@@ -1782,7 +1782,7 @@ where
                 .filter(|transaction| {
                     (matches!(transaction.status(), ConfirmationStatus::Calculated(_))
                         || matches!(transaction.status(), ConfirmationStatus::Transmitted(_)))
-                        && wallet_height >= transaction.transaction().expiry_height()
+                        && last_known_chain_height >= transaction.transaction().expiry_height()
                 })
                 .map(super::wallet::WalletTransaction::txid),
         )
