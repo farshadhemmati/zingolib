@@ -21,7 +21,7 @@ use super::MAX_REORG_ALLOWANCE;
 
 /// Discovers all addresses in use by the wallet and returns `scan_targets` for any new relevant transactions to scan transparent
 /// bundles.
-/// `wallet_height` should be the value before updating to latest chain height.
+/// `last_known_chain_height` should be the value before updating to latest chain height.
 pub(crate) async fn update_addresses_and_scan_targets<W: SyncWallet>(
     consensus_parameters: &impl consensus::Parameters,
     wallet: &mut W,
